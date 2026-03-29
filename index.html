@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Great Gatsby Ultimate Quiz</title>
+<style>
+body { font-family: Arial; background:#0f172a; color:white; padding:20px; }
+.container { max-width:1000px; margin:auto; background:#1e293b; padding:25px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+h1 { text-align:center; margin-bottom:10px; }
+.timer { text-align:center; font-size:22px; margin-bottom:20px; }
+.question { margin-bottom:18px; padding:10px; border-radius:10px; background:#0f172a; }
+button { background:#22c55e; padding:12px 18px; border:none; border-radius:10px; cursor:pointer; display:block; margin:20px auto; font-size:16px; }
+.result { margin-top:20px; font-size:24px; text-align:center; }
+.correct { color:#4ade80; }
+.wrong { color:#f87171; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Great Gatsby Ultimate Quiz (42 Questions)</h1>
+<div class="timer" id="timer">Time: 15:00</div>
+<form id="quiz"></form>
+<button type="button" onclick="submitQuiz()">Submit</button>
+<div class="result" id="result"></div>
+</div><script>
+let timeLeft = 900;
+const timerEl = document.getElementById("timer");
+const countdown = setInterval(()=>{
+let min = Math.floor(timeLeft/60);
+let sec = timeLeft%60;
+timerEl.innerText = `Time: ${min}:${sec.toString().padStart(2,'0')}`;
+timeLeft--;
+if(timeLeft<0){ clearInterval(countdown); submitQuiz(); }
+},1000);
+
+let questions = [
+{q:"Why does Tom hit Myrtle?", options:["Refuses him","Divorce request","Taunts Daisy","Flirts with Nick"], answer:2},
+{q:"Where is Gatsby’s mansion?", options:["East Egg","Park Avenue","West Egg","Brooklyn"], answer:2},
+{q:"Where do Gatsby and Daisy reunite?", options:["Pool","Nick's house","Golf","Yacht"], answer:1},
+{q:"Year of setting?", options:["1925","1924","1923","1922"], answer:3},
+{q:"Where did Nick and Tom study?", options:["Yale","Harvard","Princeton","Duke"], answer:0},
+{q:"Jordan Baker job?", options:["Pitcher","Secretary","Philanthropist","Golfer"], answer:3},
+{q:"What does Gatsby knock over?", options:["Pipe","Clock","Trophy","Picture"], answer:1},
+{q:"Nick’s home state?", options:["North Dakota","Minnesota","Wisconsin","Florida"], answer:2},
+{q:"Why Gatsby left college?", options:["Business","Marriage","Russian","Janitor"], answer:3},
+{q:"Who hired Gatsby?", options:["Cody Baker","Clint","Hank","Dan Cody"], answer:3},
+{q:"Where is the valley of ashes?", options:["Between West Egg and NYC","Between East & West Egg","Death Valley","Village"], answer:0},
+{q:"Who attends Gatsby’s funeral?", options:["Father","Daisy","Tom","Klipspringer"], answer:0},
+{q:"Tom’s lover?", options:["Daisy","Ellen","Myrtle","Jordan"], answer:2},
+{q:"Who killed Myrtle?", options:["Jordan","Daisy","Gatsby","Tom"], answer:1},
+{q:"Relation Daisy & Nick?", options:["Siblings","Married","Step","Cousins"], answer:3},
+{q:"Where Daisy met Gatsby?", options:["Louisville","East Egg","West Egg","Plaza"], answer:0},
+{q:"Where Gatsby studied after war?", options:["Cambridge","Sorbonne","Oxford","Yale"], answer:2},
+{q:"What does Gatsby tell gardener?", options:["Drain pool","Cut grass","Rake leaves","Plant corn"], answer:0},
+{q:"Daisy chooses?", options:["Gatsby","Tom","Wilson","Nick"], answer:1},
+{q:"Eyes of Eckleburg?", options:["Ad","Song","Painting","Signboard"], answer:3},
+{q:"Why Nick moves to NY?", options:["Lawyer","Bonds","College","Medical"], answer:1},
+{q:"1920s called?", options:["Roaring","Gay","Jazz Age","Lost Gen"], answer:2},
+{q:"Why Gatsby parties?", options:["Impress Daisy","Cover crimes","Women","Neighbors"], answer:0},
+{q:"Wolfsheim known for?", options:["Alcohol","Fight","Violin","Fixing 1919 WS"], answer:3},
+{q:"Where Gatsby knows Nick?", options:["Oxford","Bond house","War","Servant"], answer:2},
+{q:"When published?", options:["1923","1922","1921","1925"], answer:3},
+{q:"Who is Wolfsheim?", options:["Neighbor","Criminal","Gold rich","Poor man"], answer:1},
+{q:"Klipspringer?", options:["Guest crash","Boarder","Friend","Brother"], answer:1},
+{q:"Nick school?", options:["Yale","Princeton","Harvard","Columbia"], answer:0},
+{q:"Narrator?", options:["Nick","Wilson","Gatsby","Tom"], answer:0},
+{q:"Dr Eckleburg?", options:["Guest","Spy","Doctor","Billboard eye"], answer:3},
+{q:"Road between Eggs?", options:["Styx","Waste Land","Valley of ashes","All"], answer:3},
+{q:"Myrtle is?", options:["Nick gf","Plumber wife","Tom lover","Daisy friend"], answer:2},
+{q:"Why go valley?", options:["Car issue","Meet mistress","Passing","None"], answer:1},
+{q:"Artistic game?", options:["Myrtle","Tom","McKee","Mrs McKee"], answer:2},
+{q:"Why Tom breaks nose?", options:["Miss punch","Says Daisy","Affair","None"], answer:1},
+{q:"Gatsby is?", options:["Elite","Spy","Bootlegger","Murderer"], answer:2},
+{q:"True about past?", options:["Oxford","War","Rich son","All false"], answer:1},
+{q:"Why parties alt?", options:["Luxury","Daisy","Friends","Hide crime"], answer:1},
+{q:"Why Nick doubts Daisy?", options:["Picture","No love","Dream too big","Money"], answer:2},
+{q:"What breaks at meeting?", options:["Bust","Clock","Window","Statue"], answer:1},
+{q:"Who changed Gatsby life?", options:["Nick","Daisy","Dan Cody","Wolfsheim"], answer:2}
+];
+
+// shuffle
+questions = questions.sort(()=>Math.random()-0.5);
+
+const quiz = document.getElementById("quiz");
+questions.forEach((item,i)=>{
+let div=document.createElement("div");
+div.classList.add("question");
+div.innerHTML=`<p>${i+1}. ${item.q}</p>`+
+item.options.map((opt,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${opt}</label><br>`).join("");
+quiz.appendChild(div);
+});
+
+function submitQuiz(){
+clearInterval(countdown);
+let score=0;
+questions.forEach((q,i)=>{
+let div = quiz.children[i];
+let ans=document.querySelector(`input[name=q${i}]:checked`);
+if(ans && parseInt(ans.value)===q.answer){
+score++;
+div.innerHTML += `<p class='correct'>✔ Correct</p>`;
+} else {
+div.innerHTML += `<p class='wrong'>✖ Correct answer: ${q.options[q.answer]}</p>`;
+}
+});
+document.getElementById("result").innerText=`Final Score: ${score}/${questions.length}`;
+}
+</script></body>
+</html>
